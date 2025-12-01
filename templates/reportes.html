@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - Monitoreo Ambiental</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* NAV MEJORADO */
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2.2rem;
+            color: #27ae60;
+            background: white;
+            padding: 8px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-text {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hora-peru {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        /* NAVEGACIÓN MEJORADA */
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255,255,255,0.1);
+            padding: 5px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        nav a {
+            text-decoration: none;
+            color: rgba(255,255,255,0.9);
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav a:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        nav a.active {
+            background: #27ae60;
+            color: white;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.4);
+        }
+
+        /* BOTONES SOCIALES MEJORADOS */
+        .social-buttons {
+            display: flex;
+            gap: 8px;
+            margin-left: 15px;
+        }
+
+        .social-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .social-btn:hover {
+            transform: translateY(-3px) scale(1.1);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .facebook:hover { background: #3b5998 !important; }
+        .instagram:hover { background: #e4405f !important; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            header .container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        /* ESTILOS EXISTENTES */
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            height: 400px;
+        }
+        .calidad-indicator {
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            margin: 10px 0;
+        }
+        .Buena { background: #d4edda; color: #155724; }
+        .Moderada { background: #fff3cd; color: #856404; }
+        .Dañina { background: #ffeaa7; color: #856404; }
+        .Muy-Dañina { background: #f8d7da; color: #721c24; }
+        .Peligrosa { background: #dc3545; color: white; }
+        .hidden { display: none; }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 1rem 0;
+        }
+        .info-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .badge.Buena { background: #d4edda; color: #155724; }
+        .badge.Moderada { background: #fff3cd; color: #856404; }
+        .badge.Dañina { background: #ffeaa7; color: #856404; }
+        .badge.Muy-Dañina { background: #f8d7da; color: #721c24; }
+        .badge.Peligrosa { background: #dc3545; color: white; }
+        
+        /* Nuevos estilos para PDF */
+        .pdf-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #e74c3c;
+        }
+        .pdf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .pdf-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .pdf-card:hover {
+            transform: translateY(-5px);
+        }
+        .btn-pdf {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #e74c3c;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background 0.3s;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-pdf:hover {
+            background: #c0392b;
+            text-decoration: none;
+            color: white;
+        }
+        .pdf-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .pdf-filter {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            flex-grow: 1;
+        }
+
+        /* Estilos para filtros y botones */
+        .filters {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .filters h2 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        select {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: white;
+            min-width: 200px;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        button {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #27ae60, #219a52);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+        }
+
+        th {
+            padding: 1.2rem 1rem;
+            text-align: left;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        th:first-child {
+            border-radius: 12px 0 0 0;
+        }
+
+        th:last-child {
+            border-radius: 0 12px 0 0;
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr:hover {
+            background: rgba(52, 152, 219, 0.05);
+        }
+
+        td {
+            padding: 1.2rem 1rem;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        main {
+            padding: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header con Logo y Navegación MEJORADO -->
+    <header>
+        <div class="container">
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <!-- Logo -->
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="logo-text">
+                        Monitoreo Ambiental AQP
+                    </div>
+                </div>
+                
+                <!-- Hora Perú -->
+                <div id="horaPeru" class="hora-peru">
+                    🕐 Cargando...
+                </div>
+            </div>
+            
+            <!-- Menú de Navegación MEJORADO - SIN ALERTAS -->
+            <nav>
+                <a href="/"><i class="fas fa-home"></i> Inicio</a>
+                <a href="/registros"><i class="fas fa-database"></i> Registros</a>
+                <a href="/reportes" class="active"><i class="fas fa-chart-bar"></i> Reportes</a>
+                <a href="#nosotros"><i class="fas fa-users"></i> Nosotros</a>
+                <a href="#contacto"><i class="fas fa-envelope"></i> Contacto</a>
+                
+                <!-- Botones Redes Sociales MEJORADOS -->
+                <div class="social-buttons">
+                    <a href="https://www.facebook.com/share/1BWSaYMnj5/?mibextid=wwXIfr" target="_blank" class="social-btn facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="https://www.instagram.com/monitoreoambientalaqp_10?igsh=MXdzYzNtY2ppY3N0MQ==" target="_blank" class="social-btn instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Sección de Reportes PDF -->
+        <section class="pdf-section">
+            <h2>📄 Generar Reportes en PDF</h2>
+            <p>Descarga reportes completos en formato PDF para análisis y presentaciones</p>
+            
+            <div class="pdf-grid">
+                <div class="pdf-card">
+                    <h4>📊 Reporte General</h4>
+                    <p>Últimos registros y datos ambientales</p>
+                    <a href="/generar-pdf?tipo=general" class="btn-pdf" target="_blank">
+                        Descargar PDF
+                    </a>
+                </div>
+                
+                <div class="pdf-card">
+                    <h4>🚨 Reporte de Alertas</h4>
+                    <p>Alertas recientes del sistema</p>
+                    <a href="/generar-pdf?tipo=alertas" class="btn-pdf" target="_blank">
+                        Descargar PDF
+                    </a>
+                </div>
+                
+                <div class="pdf-card">
+                    <h4>📈 Reporte Estadístico</h4>
+                    <p>Métricas y estadísticas generales</p>
+                    <a href="/generar-pdf?tipo=estadisticas" class="btn-pdf" target="_blank">
+                        Descargar PDF
+                    </a>
+                </div>
+            </div>
+
+            <!-- Filtros para PDF -->
+            <div class="pdf-controls">
+                <select id="pdfDistrito" class="pdf-filter">
+                    <option value="">Todos los distritos</option>
+                    <option value="Yanahuara">Yanahuara</option>
+                    <option value="Cayma">Cayma</option>
+                    <option value="Cerro Colorado">Cerro Colorado</option>
+                    <option value="Sachaca">Sachaca</option>
+                    <option value="Jacobo Hunter">Jacobo Hunter</option>
+                </select>
+                
+                <button onclick="aplicarFiltroPDF()" class="btn-primary">
+                    <i class="fas fa-sync-alt"></i> Aplicar Filtro a PDFs
+                </button>
+                
+                <button onclick="generarReporteCompleto()" class="btn-secondary">
+                    <i class="fas fa-file-pdf"></i> Reporte Completo
+                </button>
+            </div>
+        </section>
+
+        <!-- Selector de Distrito -->
+        <section class="filters">
+            <h2>Seleccionar Distrito para Análisis</h2>
+            <div class="filter-controls">
+                <select id="distritoSelect">
+                    <option value="">Selecciona un distrito</option>
+                    <option value="Yanahuara">Yanahuara</option>
+                    <option value="Cayma">Cayma</option>
+                    <option value="Cerro Colorado">Cerro Colorado</option>
+                    <option value="Sachaca">Sachaca</option>
+                    <option value="Jacobo Hunter">Jacobo Hunter</option>
+                </select>
+                <button onclick="cargarReporte()" class="btn-primary">
+                    <i class="fas fa-chart-line"></i> Cargar Reporte
+                </button>
+                <button onclick="exportarPDF()" class="btn-secondary">
+                    <i class="fas fa-download"></i> Descargar PDF del Distrito
+                </button>
+            </div>
+        </section>
+
+        <!-- Información del Distrito -->
+        <section id="distritoInfo" class="hidden">
+            <h3 id="distritoNombre"></h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h4>Calidad Actual</h4>
+                    <div id="calidadActual" class="calidad-indicator">--</div>
+                    <p id="calidadDescripcion">Selecciona un distrito</p>
+                </div>
+                <div class="info-card">
+                    <h4>Recomendación</h4>
+                    <p id="recomendacionActual">Selecciona un distrito</p>
+                </div>
+                <div class="info-card">
+                    <h4>Última Medición</h4>
+                    <div id="ultimaMedicion" class="stat-number">--</div>
+                    <p>PM2.5 (µg/m³)</p>
+                </div>
+                <div class="info-card">
+                    <h4>Análisis de Tendencia</h4>
+                    <p id="analisisTendencia">Selecciona un distrito</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gráficos -->
+        <section id="graficosSection" class="hidden">
+            <div class="chart-container">
+                <h4>📈 Evolución de PM2.5 (Últimas 20 mediciones)</h4>
+                <canvas id="pm25Chart"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <h4>📊 Evolución de Ruido (Últimas 20 mediciones)</h4>
+                <canvas id="ruidoChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Tabla de Registros -->
+        <section id="tablaSection" class="hidden">
+            <h4>📋 Registros Recientes del Distrito</h4>
+            <div class="table-container">
+                <table id="registrosTable">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>PM2.5</th>
+                            <th>Ruido</th>
+                            <th>Categoría</th>
+                            <th>Recomendación</th>
+                            <th>Sensor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="registrosBody">
+                        <tr><td colspan="6">Selecciona un distrito para ver los datos</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Monitoreo Ambiental Arequipa</p>
+        </div>
+    </footer>
+
+    <!-- Scripts para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Función para mostrar hora de Perú
+        function actualizarHoraPeru() {
+            const ahora = new Date();
+            const hora = ahora.getHours().toString().padStart(2, '0');
+            const minutos = ahora.getMinutes().toString().padStart(2, '0');
+            const segundos = ahora.getSeconds().toString().padStart(2, '0');
+            const fecha = ahora.toLocaleDateString('es-PE');
+            
+            const horaCompleta = `${fecha} ${hora}:${minutos}:${segundos}`;
+            
+            if (document.getElementById('horaPeru')) {
+                document.getElementById('horaPeru').innerHTML = `🇵🇪 ${horaCompleta}`;
+            }
+        }
+
+        // Variables globales para los gráficos
+        let pm25Chart, ruidoChart;
+        let currentDistrito = '';
+        let chartInterval;
+
+        // Aplicar filtro a PDFs
+        function aplicarFiltroPDF() {
+            const distrito = document.getElementById('pdfDistrito').value;
+            
+            // Actualizar todos los enlaces PDF con el filtro
+            const links = document.querySelectorAll('.btn-pdf');
+            links.forEach(link => {
+                const baseHref = link.getAttribute('href').split('?')[0];
+                const tipo = baseHref.includes('general') ? 'general' : 
+                           baseHref.includes('alertas') ? 'alertas' : 'estadisticas';
+                
+                let newHref = `/generar-pdf?tipo=${tipo}`;
+                
+                if (distrito) {
+                    newHref += `&distrito=${encodeURIComponent(distrito)}`;
+                }
+                
+                link.setAttribute('href', newHref);
+            });
+            
+            // Mostrar notificación
+            showNotification(`✅ Filtro aplicado: ${distrito || 'Todos los distritos'}`, 'success');
+        }
+
+        // Generar reporte completo
+        function generarReporteCompleto() {
+            const distrito = document.getElementById('pdfDistrito').value;
+            let url = '/generar-pdf?tipo=general';
+            
+            if (distrito) {
+                url += `&distrito=${encodeURIComponent(distrito)}`;
+            }
+            
+            window.open(url, '_blank');
+            showNotification('📄 Generando reporte completo...', 'info');
+        }
+
+        // Cargar reporte del distrito
+        async function cargarReporte() {
+            const distritoSelect = document.getElementById('distritoSelect');
+            currentDistrito = distritoSelect.value;
+            
+            if (!currentDistrito) {
+                alert('Por favor selecciona un distrito');
+                return;
+            }
+            
+            console.log('📈 Cargando reporte para:', currentDistrito);
+            
+            // Mostrar secciones
+            document.getElementById('distritoInfo').classList.remove('hidden');
+            document.getElementById('graficosSection').classList.remove('hidden');
+            document.getElementById('tablaSection').classList.remove('hidden');
+            
+            // Cargar datos
+            await loadDistritoInfo();
+            await loadRegistrosTable();
+            
+            // Inicializar gráficos
+            initCharts();
+            
+            showNotification(`📊 Reporte cargado para ${currentDistrito}`, 'success');
+        }
+
+        // Cargar información del distrito
+        async function loadDistritoInfo() {
+            try {
+                const response = await fetch(`/api/registros?distrito=${currentDistrito}`);
+                const data = await response.json();
+                
+                if (data.success && data.data.length > 0) {
+                    const ultimo = data.data[0];
+                    
+                    document.getElementById('distritoNombre').textContent = `Distrito: ${currentDistrito}`;
+                    document.getElementById('calidadActual').textContent = ultimo.categoria;
+                    document.getElementById('calidadActual').className = `calidad-indicator ${ultimo.categoria.replace(' ', '-')}`;
+                    document.getElementById('calidadDescripcion').textContent = getDescripcionCategoria(ultimo.categoria);
+                    document.getElementById('recomendacionActual').textContent = ultimo.recomendacion;
+                    document.getElementById('ultimaMedicion').textContent = ultimo.pm25.toFixed(1);
+                    
+                    // Cargar análisis de tendencia
+                    await loadAnalisisTendencia();
+                }
+            } catch (error) {
+                console.error('Error cargando info del distrito:', error);
+                showNotification('❌ Error cargando información del distrito', 'error');
+            }
+        }
+
+        // Cargar análisis de tendencia
+        async function loadAnalisisTendencia() {
+            try {
+                const response = await fetch(`/api/analisis-avanzado/${currentDistrito}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const tendencia = data.analisis.tendencias.corto_plazo;
+                    document.getElementById('analisisTendencia').textContent = tendencia;
+                }
+            } catch (error) {
+                console.error('Error cargando análisis:', error);
+                document.getElementById('analisisTendencia').textContent = 'Análisis no disponible';
+            }
+        }
+
+        function getDescripcionCategoria(categoria) {
+            const descripciones = {
+                'Buena': 'Calidad del aire satisfactoria - Riesgo mínimo',
+                'Moderada': 'Calidad del aire aceptable - Riesgo moderado para grupos sensibles',
+                'Dañina': 'Calidad del aire poco saludable - Riesgo para la población general',
+                'Muy Dañina': 'Calidad del aire muy poco saludable - Riesgo alto para la salud',
+                'Peligrosa': 'Calidad del aire peligrosa - Emergencia de salud pública'
+            };
+            return descripciones[categoria] || 'Información no disponible';
+        }
+
+        // Cargar tabla de registros
+        async function loadRegistrosTable() {
+            try {
+                const response = await fetch(`/api/registros?distrito=${currentDistrito}`);
+                const data = await response.json();
+                
+                const tbody = document.getElementById('registrosBody');
+                
+                if (data.success && data.data.length > 0) {
+                    tbody.innerHTML = data.data.slice(0, 10).map(registro => `
+                        <tr>
+                            <td>${formatFecha(registro.fecha)}</td>
+                            <td>${registro.pm25.toFixed(1)}</td>
+                            <td>${registro.ruido ? registro.ruido.toFixed(1) : 'N/A'}</td>
+                            <td><span class="badge ${registro.categoria.replace(' ', '-')}">${registro.categoria}</span></td>
+                            <td title="${registro.recomendacion}">${registro.recomendacion.substring(0, 50)}${registro.recomendacion.length > 50 ? '...' : ''}</td>
+                            <td>${registro.sensor_id}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="6">No hay registros para este distrito</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error cargando tabla:', error);
+                tbody.innerHTML = '<tr><td colspan="6">Error cargando datos</td></tr>';
+            }
+        }
+
+        function formatFecha(fechaStr) {
+            try {
+                if (fechaStr.includes('T')) {
+                    const fecha = new Date(fechaStr);
+                    return fecha.toLocaleString('es-ES');
+                }
+                return fechaStr;
+            } catch {
+                return fechaStr;
+            }
+        }
+
+        // Inicializar gráficos
+        function initCharts() {
+            if (pm25Chart) pm25Chart.destroy();
+            if (ruidoChart) ruidoChart.destroy();
+            
+            createPM25Chart();
+            createRuidoChart();
+            startChartUpdates();
+        }
+
+        // Crear gráfico PM2.5
+        function createPM25Chart() {
+            const ctx = document.getElementById('pm25Chart').getContext('2d');
+            
+            pm25Chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'PM2.5 (µg/m³)',
+                        data: [],
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#e74c3c',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeInOutQuart'
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'µg/m³'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Tiempo'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Crear gráfico de ruido
+        function createRuidoChart() {
+            const ctx = document.getElementById('ruidoChart').getContext('2d');
+            
+            ruidoChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Ruido (dB)',
+                        data: [],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#3498db',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeInOutQuart'
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Decibelios (dB)'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Tiempo'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Actualizar datos de gráficos
+        async function updateChartData() {
+            if (!currentDistrito) return;
+            
+            try {
+                const response = await fetch(`/api/ultimos?distrito=${currentDistrito}&n=20`);
+                const data = await response.json();
+                
+                if (data.success && data.data.length > 0) {
+                    const labels = data.data.map(item => item.fecha);
+                    const pm25Data = data.data.map(item => item.pm25);
+                    const ruidoData = data.data.map(item => item.ruido || 0);
+                    
+                    // Actualizar gráfico PM2.5
+                    if (pm25Chart) {
+                        pm25Chart.data.labels = labels;
+                        pm25Chart.data.datasets[0].data = pm25Data;
+                        pm25Chart.update('none');
+                    }
+                    
+                    // Actualizar gráfico de ruido
+                    if (ruidoChart) {
+                        ruidoChart.data.labels = labels;
+                        ruidoChart.data.datasets[0].data = ruidoData;
+                        ruidoChart.update('none');
+                    }
+                }
+            } catch (error) {
+                console.error('Error actualizando gráficos:', error);
+            }
+        }
+
+        // Iniciar actualizaciones automáticas
+        function startChartUpdates() {
+            // Detener intervalo anterior si existe
+            if (chartInterval) clearInterval(chartInterval);
+            
+            // Actualizar cada 3 segundos
+            chartInterval = setInterval(updateChartData, 3000);
+            
+            // Primera actualización inmediata
+            updateChartData();
+        }
+
+        // Exportar a PDF del distrito actual
+        function exportarPDF() {
+            if (!currentDistrito) {
+                alert('Primero selecciona un distrito y carga el reporte');
+                return;
+            }
+            
+            const tipo = confirm('¿Qué tipo de reporte quieres generar?\n\nOK = Reporte General\nCancelar = Reporte de Alertas') ? 'general' : 'alertas';
+            
+            // Abrir PDF en nueva pestaña
+            const url = `/generar-pdf?tipo=${tipo}&distrito=${currentDistrito}`;
+            window.open(url, '_blank');
+            
+            showNotification(`📄 Generando PDF para ${currentDistrito}...`, 'info');
+        }
+
+        // Mostrar notificación
+        function showNotification(mensaje, tipo = 'info') {
+            // Crear elemento de notificación
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 5px;
+                color: white;
+                font-weight: bold;
+                z-index: 1000;
+                animation: slideIn 0.3s ease-out;
+                max-width: 300px;
+            `;
+            
+            // Colores según el tipo
+            const colores = {
+                success: '#27ae60',
+                error: '#e74c3c',
+                info: '#3498db',
+                warning: '#f39c12'
+            };
+            
+            notification.style.background = colores[tipo] || colores.info;
+            notification.textContent = mensaje;
+            
+            document.body.appendChild(notification);
+            
+            // Remover después de 3 segundos
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Agregar estilos de animación
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Inicializar cuando la página cargue
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📊 Página de reportes cargada correctamente');
+            console.log('📄 Sistema PDF activado - Listo para generar reportes');
+            
+            // Iniciar reloj de Perú
+            actualizarHoraPeru();
+            setInterval(actualizarHoraPeru, 1000);
+            
+            // Mostrar mensaje de bienvenida
+            setTimeout(() => {
+                showNotification('🚀 Sistema de Reportes PDF activado', 'success');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

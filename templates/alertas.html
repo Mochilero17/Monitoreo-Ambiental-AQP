@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+    <header>
+    <div class="container">
+        <div style="display: flex; justify-content: between; align-items: center; width: 100%;">
+            <h1>🌍 Monitoreo Ambiental Arequipa</h1>
+            <div id="horaPeru" style="background: #2c3e50; padding: 8px 15px; border-radius: 5px; font-family: monospace; font-size: 1.1em;">
+                🕐 Cargando hora...
+            </div>
+        </div>
+        <nav>
+            <a href="/">Inicio</a>
+            <a href="/registros">Registros</a>
+            <a href="/reportes">Reportes</a>
+            <a href="/alertas">Alertas</a>
+        </nav>
+    </div>
+</header>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alertas - Monitoreo Ambiental</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+    <style>
+        .alertas-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .refresh-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .refresh-btn:hover {
+            background: #2980b9;
+        }
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid;
+            transition: transform 0.2s;
+        }
+        .alert-item:hover {
+            transform: translateX(5px);
+        }
+        .alert-item.alta {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+        .alert-item.media {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+        .alert-icon {
+            font-size: 2em;
+            flex-shrink: 0;
+        }
+        .alert-content {
+            flex-grow: 1;
+        }
+        .alert-message {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+        .alert-meta {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        .no-alerts {
+            text-align: center;
+            padding: 40px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            color: #6c757d;
+        }
+        .severidad-badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .severidad-alta { background: #dc3545; color: white; }
+        .severidad-media { background: #ffc107; color: #000; }
+        .filters-applied {
+            background: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .filter-tag {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🚨 Alertas Ambientales</h1>
+            <nav>
+                <a href="/">Inicio</a>
+                <a href="/registros">Registros</a>
+                <a href="/reportes">Reportes</a>
+                <a href="/alertas" class="active">Alertas</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="alertas-header">
+            <h2>Sistema de Alertas Ambientales</h2>
+            <button onclick="location.reload()" class="refresh-btn">🔄 Actualizar</button>
+        </div>
+
+        <!-- Mostrar filtros aplicados -->
+        {% if severidad_filtro or distrito_filtro %}
+        <div class="filters-applied">
+            <strong>Filtros aplicados:</strong>
+            {% if severidad_filtro %}
+                <span class="filter-tag">Severidad: {{ severidad_filtro }}</span>
+            {% endif %}
+            {% if distrito_filtro %}
+                <span class="filter-tag">Distrito: {{ distrito_filtro }}</span>
+            {% endif %}
+            <button onclick="limpiarFiltros()" style="margin-left: 10px; background: #6c757d; color: white; border: none; padding: 2px 8px; border-radius: 3px; cursor: pointer;">× Limpiar</button>
+        </div>
+        {% endif %}
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Alertas</h3>
+                <div class="stat-number">{{ alertas|length }}</div>
+                <p>Registradas en el sistema</p>
+            </div>
+            <div class="stat-card">
+                <h3>Alertas Altas</h3>
+                <div class="stat-number" style="color: #dc3545;">
+                    {% set alertas_altas = alertas|selectattr('severidad', 'equalto', 'alta')|list %}
+                    {{ alertas_altas|length }}
+                </div>
+                <p>Prioridad alta</p>
+            </div>
+            <div class="stat-card">
+                <h3>Alertas Hoy</h3>
+                <div class="stat-number">
+                    {% set hoy = now.split(' ')[0] if now else '' %}
+                    {% set alertas_hoy = alertas|selectattr('fecha', 'startswith', hoy)|list %}
+                    {{ alertas_hoy|length }}
+                </div>
+                <p>En las últimas 24h</p>
+            </div>
+        </section>
+
+        <section class="filters">
+            <h3>🔍 Filtros de Alertas</h3>
+            <div class="filter-controls">
+                <select id="filtroSeveridad">
+                    <option value="">Todas las severidades</option>
+                    <option value="alta" {% if severidad_filtro == 'alta' %}selected{% endif %}>Solo alertas altas</option>
+                    <option value="media" {% if severidad_filtro == 'media' %}selected{% endif %}>Solo alertas media</option>
+                </select>
+                <select id="filtroDistrito">
+                    <option value="">Todos los distritos</option>
+                    <option value="Yanahuara" {% if distrito_filtro == 'Yanahuara' %}selected{% endif %}>Yanahuara</option>
+                    <option value="Cayma" {% if distrito_filtro == 'Cayma' %}selected{% endif %}>Cayma</option>
+                    <option value="Cerro Colorado" {% if distrito_filtro == 'Cerro Colorado' %}selected{% endif %}>Cerro Colorado</option>
+                    <option value="Sachaca" {% if distrito_filtro == 'Sachaca' %}selected{% endif %}>Sachaca</option>
+                    <option value="Jacobo Hunter" {% if distrito_filtro == 'Jacobo Hunter' %}selected{% endif %}>Jacobo Hunter</option>
+                </select>
+                <button onclick="aplicarFiltros()" class="btn-primary">Aplicar Filtros</button>
+                <button onclick="limpiarFiltros()" class="btn-secondary">Limpiar Todo</button>
+            </div>
+        </section>
+
+        <section class="alerts-container">
+            <h3>📋 Lista de Alertas 
+                {% if severidad_filtro or distrito_filtro %}
+                    <span style="font-size: 0.8rem; color: #6c757d;">(Filtradas)</span>
+                {% endif %}
+            </h3>
+            
+            <div class="alerts-list">
+                {% if alertas %}
+                    {% for alerta in alertas %}
+                    <div class="alert-item {{ alerta.severidad }}">
+                        <div class="alert-icon">
+                            {% if alerta.severidad == 'alta' %}🚨{% endif %}
+                            {% if alerta.severidad == 'media' %}⚠️{% endif %}
+                        </div>
+                        <div class="alert-content">
+                            <div class="alert-message">{{ alerta.mensaje }}</div>
+                            <div class="alert-meta">
+                                <strong>{{ alerta.distrito }}</strong> • 
+                                {{ alerta.fecha }} • 
+                                <span class="severidad-badge severidad-{{ alerta.severidad }}">
+                                    {{ alerta.severidad }}
+                                </span> •
+                                {{ alerta.tipo|replace('_', ' ')|title }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-alerts">
+                        <h3>{% if severidad_filtro or distrito_filtro %}❌ No hay alertas con los filtros aplicados{% else %}✅ No hay alertas activas{% endif %}</h3>
+                        <p>
+                            {% if severidad_filtro or distrito_filtro %}
+                                No se encontraron alertas que coincidan con los filtros seleccionados.
+                            {% else %}
+                                El sistema no ha generado alertas recientemente.
+                            {% endif %}
+                        </p>
+                        {% if severidad_filtro or distrito_filtro %}
+                        <button onclick="limpiarFiltros()" class="btn-primary" style="margin-top: 15px;">Ver Todas las Alertas</button>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Monitoreo Ambiental Arequipa</p>
+        </div>
+    </footer>
+
+    <script>
+        function aplicarFiltros() {
+            const severidad = document.getElementById('filtroSeveridad').value;
+            const distrito = document.getElementById('filtroDistrito').value;
+            
+            let url = '/alertas?';
+            if (severidad) url += 'severidad=' + severidad + '&';
+            if (distrito) url += 'distrito=' + distrito;
+            
+            if (url.endsWith('&')) {
+                url = url.slice(0, -1);
+            }
+            
+            window.location.href = url;
+        }
+
+        function limpiarFiltros() {
+            window.location.href = '/alertas';
+        }
+
+        // Auto-recargar solo si no hay filtros
+        if (window.location.search === '') {
+            setInterval(function() {
+                console.log('🔄 Actualizando alertas...');
+                location.reload();
+            }, 10000);
+        }
+
+        console.log('🚨 Página de alertas cargada correctamente');
+    </script>
+</body>
+</html>

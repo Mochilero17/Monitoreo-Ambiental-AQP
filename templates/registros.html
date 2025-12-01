@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registros - Monitoreo Ambiental</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* NAV MEJORADO */
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2.2rem;
+            color: #27ae60;
+            background: white;
+            padding: 8px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-text {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hora-peru {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        /* NAVEGACIÓN MEJORADA */
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255,255,255,0.1);
+            padding: 5px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        nav a {
+            text-decoration: none;
+            color: rgba(255,255,255,0.9);
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav a:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        nav a.active {
+            background: #27ae60;
+            color: white;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.4);
+        }
+
+        /* BOTONES SOCIALES MEJORADOS */
+        .social-buttons {
+            display: flex;
+            gap: 8px;
+            margin-left: 15px;
+        }
+
+        .social-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .social-btn:hover {
+            transform: translateY(-3px) scale(1.1);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .facebook:hover { background: #3b5998 !important; }
+        .instagram:hover { background: #e4405f !important; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            header .container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        /* ESTILOS EXISTENTES (sin cambios) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        main {
+            padding: 2rem 0;
+        }
+
+        .filters {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .filters h2 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        select {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: white;
+            min-width: 200px;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        button {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .registros-list {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .registros-list h2 {
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+        }
+
+        th {
+            padding: 1.2rem 1rem;
+            text-align: left;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        th:first-child {
+            border-radius: 12px 0 0 0;
+        }
+
+        th:last-child {
+            border-radius: 0 12px 0 0;
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr:hover {
+            background: rgba(52, 152, 219, 0.05);
+            transform: scale(1.01);
+        }
+
+        td {
+            padding: 1.2rem 1rem;
+            color: #2c3e50;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Estilos para los niveles de calidad */
+        .nivel-buena {
+            background: rgba(39, 174, 96, 0.15);
+            color: #27ae60;
+            border: 1px solid rgba(39, 174, 96, 0.3);
+        }
+
+        .nivel-moderada {
+            background: rgba(243, 156, 18, 0.15);
+            color: #f39c12;
+            border: 1px solid rgba(243, 156, 18, 0.3);
+        }
+
+        .nivel-dañina {
+            background: rgba(231, 76, 60, 0.15);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .nivel-muy-dañina {
+            background: rgba(192, 57, 43, 0.15);
+            color: #c0392b;
+            border: 1px solid rgba(192, 57, 43, 0.3);
+        }
+
+        .nivel-peligrosa {
+            background: rgba(192, 57, 43, 0.25);
+            color: #c0392b;
+            border: 2px solid #c0392b;
+            animation: pulse 2s infinite;
+        }
+
+        /* Iconos para las clasificaciones */
+        .nivel-buena::before { content: "✅"; }
+        .nivel-moderada::before { content: "⚠️"; }
+        .nivel-dañina::before { content: "🚫"; }
+        .nivel-muy-dañina::before { content: "🛑"; }
+        .nivel-peligrosa::before { content: "🚨"; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Estilos para las filas según clasificación */
+        tr.nivel-peligrosa {
+            background: rgba(192, 57, 43, 0.05);
+            border-left: 4px solid #c0392b;
+        }
+
+        tr.nivel-muy-dañina {
+            background: rgba(192, 57, 43, 0.03);
+            border-left: 4px solid #e74c3c;
+        }
+
+        tr.nivel-dañina {
+            background: rgba(231, 76, 60, 0.03);
+            border-left: 4px solid #f39c12;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .filter-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            select, button {
+                width: 100%;
+            }
+
+            th, td {
+                padding: 0.8rem 0.5rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header con Logo y Navegación MEJORADO -->
+    <header>
+        <div class="container">
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <!-- Logo -->
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="logo-text">
+                        Monitoreo Ambiental AQP
+                    </div>
+                </div>
+                
+                <!-- Hora Perú -->
+                <div id="horaPeru" class="hora-peru">
+                    🕐 Cargando...
+                </div>
+            </div>
+            
+            <!-- Menú de Navegación MEJORADO -->
+            <nav>
+                <a href="/"><i class="fas fa-home"></i> Inicio</a>
+                <a href="/registros" class="active"><i class="fas fa-database"></i> Registros</a>
+                <a href="/reportes"><i class="fas fa-chart-bar"></i> Reportes</a>
+                <a href="#nosotros"><i class="fas fa-users"></i> Nosotros</a>
+                <a href="#contacto"><i class="fas fa-envelope"></i> Contacto</a>
+                
+                <!-- Botones Redes Sociales MEJORADOS -->
+                <div class="social-buttons">
+                    <a href="https://www.facebook.com/share/1BWSaYMnj5/?mibextid=wwXIfr" target="_blank" class="social-btn facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="https://www.instagram.com/monitoreoambientalaqp_10?igsh=MXdzYzNtY2ppY3N0MQ==" target="_blank" class="social-btn instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="filters">
+            <h2>Filtrar por Distrito</h2>
+            <div class="filter-controls">
+                <select id="filtroDistrito">
+                    <option value="">Todos los distritos</option>
+                    <option value="Yanahuara">Yanahuara</option>
+                    <option value="Cayma">Cayma</option>
+                    <option value="Cerro Colorado">Cerro Colorado</option>
+                    <option value="Sachaca">Sachaca</option>
+                    <option value="Jacobo Hunter">Jacobo Hunter</option>
+                </select>
+                <button onclick="filtrarRegistros()">
+                    <i class="fas fa-search"></i> Filtrar Registros
+                </button>
+            </div>
+        </section>
+
+        <section class="registros-list">
+            <h2>Registros Ambientales</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Distrito</th>
+                            <th>Calidad Aire</th>
+                            <th>Ruido</th>
+                            <th>Clasificación</th>
+                            <th>Recomendación</th>
+                            <th>Fecha</th>
+                            <th>Sensor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for registro in registros %}
+                        <tr class="nivel-{{ registro.clasificacion }}">
+                            <td><strong>#{{ registro.id }}</strong></td>
+                            <td>
+                                <span style="font-weight: 600; color: #2c3e50;">
+                                    <i class="fas fa-map-marker-alt"></i> {{ registro.distrito }}
+                                </span>
+                            </td>
+                            <td>
+                                <span style="font-weight: 700; color: #2c3e50;">
+                                    {{ registro.calidadAire }} µg/m³
+                                </span>
+                            </td>
+                            <td>
+                                {% if registro.ruido %}
+                                    <span style="color: #8e44ad; font-weight: 600;">
+                                        <i class="fas fa-volume-up"></i> {{ registro.ruido }} dB
+                                    </span>
+                                {% else %}
+                                    <span style="color: #95a5a6;">
+                                        <i class="fas fa-ban"></i> N/A
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge nivel-{{ registro.clasificacion }}">
+                                    {{ registro.clasificacion.replace('-', ' ').title() }}
+                                </span>
+                            </td>
+                            <td style="max-width: 300px; line-height: 1.4;">
+                                <small style="color: #555;">{{ registro.recomendacion }}</small>
+                            </td>
+                            <td>
+                                <small style="color: #7f8c8d; font-weight: 500;">
+                                    <i class="far fa-clock"></i> {{ registro.fechaHora }}
+                                </small>
+                            </td>
+                            <td>
+                                <code style="background: #f8f9fa; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; color: #2c3e50;">
+                                    <i class="fas fa-microchip"></i> {{ registro.sensor }}
+                                </code>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function filtrarRegistros() {
+            const distrito = document.getElementById('filtroDistrito').value;
+            const url = distrito ? `/registros?distrito=${distrito}` : '/registros';
+            window.location.href = url;
+        }
+
+        // Función para mostrar hora de Perú
+        function actualizarHoraPeru() {
+            const ahora = new Date();
+            const hora = ahora.getHours().toString().padStart(2, '0');
+            const minutos = ahora.getMinutes().toString().padStart(2, '0');
+            const segundos = ahora.getSeconds().toString().padStart(2, '0');
+            const fecha = ahora.toLocaleDateString('es-PE');
+            
+            const horaCompleta = `${fecha} ${hora}:${minutos}:${segundos}`;
+            
+            if (document.getElementById('horaPeru')) {
+                document.getElementById('horaPeru').innerHTML = `🇵🇪 ${horaCompleta}`;
+            }
+        }
+
+        // Preseleccionar el filtro si hay un distrito en la URL
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const distrito = urlParams.get('distrito');
+            if (distrito) {
+                document.getElementById('filtroDistrito').value = distrito;
+            }
+
+            // Iniciar reloj de Perú
+            actualizarHoraPeru();
+            setInterval(actualizarHoraPeru, 1000);
+        });
+    </script>
+</body>
+</html>

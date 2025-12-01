@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoreo Ambiental AQP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* NAV MEJORADO */
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2.2rem;
+            color: #27ae60;
+            background: white;
+            padding: 8px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-text {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hora-peru {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        /* NAVEGACIÓN MEJORADA */
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255,255,255,0.1);
+            padding: 5px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        nav a {
+            text-decoration: none;
+            color: rgba(255,255,255,0.9);
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav a:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        nav a.active {
+            background: #27ae60;
+            color: white;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.4);
+        }
+
+        /* BOTONES SOCIALES MEJORADOS */
+        .social-buttons {
+            display: flex;
+            gap: 8px;
+            margin-left: 15px;
+        }
+
+        .social-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .social-btn:hover {
+            transform: translateY(-3px) scale(1.1);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .facebook:hover { background: #3b5998 !important; }
+        .instagram:hover { background: #e4405f !important; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            header .container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        /* Estilos mejorados */
+        .alert-banner {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            animation: pulse 2s infinite;
+        }
+        .alert-banner.hidden { display: none; }
+        
+        .sidebar {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-left: 20px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .contact-form {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .blog-post {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .image-placeholder {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            margin: 15px 0;
+        }
+        
+        .developer-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            margin: 20px 0;
+            border-left: 4px solid #27ae60;
+        }
+        
+        .developer-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header con Logo y Navegación MEJORADO -->
+    <header>
+        <div class="container">
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <!-- Logo -->
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="logo-text">
+                        Monitoreo Ambiental AQP
+                    </div>
+                </div>
+                
+                <!-- Hora Perú -->
+                <div id="horaPeru" class="hora-peru">
+                    🕐 Cargando...
+                </div>
+            </div>
+            
+            <!-- Menú de Navegación MEJORADO - SIN ALERTAS -->
+            <nav>
+                <a href="/" class="active"><i class="fas fa-home"></i> Inicio</a>
+                <a href="/registros"><i class="fas fa-database"></i> Registros</a>
+                <a href="/reportes"><i class="fas fa-chart-bar"></i> Reportes</a>
+                <a href="#nosotros"><i class="fas fa-users"></i> Nosotros</a>
+                <a href="#contacto"><i class="fas fa-envelope"></i> Contacto</a>
+                
+                <!-- Botones Redes Sociales MEJORADOS -->
+                <div class="social-buttons">
+                    <a href="https://www.facebook.com/share/1BWSaYMnj5/?mibextid=wwXIfr" target="_blank" class="social-btn facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="https://www.instagram.com/monitoreoambientalaqp_10?igsh=MXdzYzNtY2ppY3N0MQ==" target="_blank" class="social-btn instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Banner de Alertas -->
+    <div id="alertBanner" class="alert-banner hidden">
+        <div class="container">
+            <span id="alertMessage">🚨 Alerta de contaminación</span>
+            <button onclick="closeAlert()" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">×</button>
+        </div>
+    </div>
+
+    <main class="container">
+        <!-- Hero Section con CTA -->
+        <section class="hero">
+            <h2>Sistema de Monitoreo Ambiental en Tiempo Real</h2>
+            <p>Monitoreo continuo de calidad del aire y niveles de ruido en Arequipa</p>
+            
+            <!-- Imagen del sistema -->
+            <div class="image-placeholder">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            
+            <div class="cta-buttons">
+                <button onclick="location.href='/reportes'" class="btn-primary">Ver Reportes</button>
+                <button onclick="location.href='/registros'" class="btn-secondary">Ver Registros</button>
+                <button onclick="location.href='/alertas'" class="btn-primary">Ver Alertas</button>
+            </div>
+        </section>
+
+        <!-- Contenido Principal con Sidebar -->
+        <div class="main-content">
+            <!-- Contenido Principal -->
+            <div>
+                <!-- Estadísticas en Tiempo Real -->
+                <section class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Registros</h3>
+                        <div id="totalRegistros" class="stat-number">0</div>
+                        <p>Datos recolectados</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Distritos Monitoreados</h3>
+                        <div id="totalDistritos" class="stat-number">0</div>
+                        <p>Zonas activas</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Alertas Recientes</h3>
+                        <div id="alertasRecientes" class="stat-number">0</div>
+                        <p>Última hora</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Última Actualización</h3>
+                        <div id="ultimaActualizacion" class="stat-time">--:--:--</div>
+                        <p>Tiempo real</p>
+                    </div>
+                </section>
+
+                <!-- Imagen de monitoreo -->
+                <div class="image-placeholder">
+                    <i class="fas fa-map-marked-alt"></i>
+                </div>
+
+                <!-- Sección Nosotros -->
+                <section id="nosotros">
+                    <h3>👥 Sobre Nosotros</h3>
+                    
+                    <!-- Información del desarrollador -->
+                    <div class="developer-card">
+                        <div class="developer-photo">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h4>Reynaldo Abiega Coaquira</h4>
+                        <p><strong>Desarrollador del Sistema</strong></p>
+                        <p>Estudiante de Ingeniería de Sistemas</p>
+                        <p>Especializado en desarrollo web y sistemas de monitoreo ambiental</p>
+                        
+                        <!-- Redes sociales del desarrollador - CON ENLACES ACTUALIZADOS -->
+                        <div class="social-buttons" style="justify-content: center; margin-top: 15px;">
+                            <a href="https://www.facebook.com/share/1BWSaYMnj5/?mibextid=wwXIfr" target="_blank" class="social-btn facebook">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="https://www.instagram.com/monitoreoambientalaqp_10?igsh=MXdzYzNtY2ppY3N0MQ==" target="_blank" class="social-btn instagram">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="blog-post">
+                        <h4>🎯 Nuestra Misión</h4>
+                        <p>Desarrollar soluciones tecnológicas innovadoras para el monitoreo ambiental en la ciudad de Arequipa, contribuyendo a un futuro más sostenible y consciente del medio ambiente.</p>
+                    </div>
+                    
+                    <div class="blog-post">
+                        <h4>🌟 Nuestra Visión</h4>
+                        <p>Ser el sistema de referencia en monitoreo ambiental para la región Arequipa, utilizando tecnología de punta para la protección del medio ambiente y la salud pública.</p>
+                    </div>
+                </section>
+
+                <!-- Alertas Recientes -->
+                <section class="alerts-container">
+                    <h3>🚨 Alertas Recientes</h3>
+                    <div id="alertasList" class="alerts-list">
+                        <p>Cargando alertas...</p>
+                    </div>
+                </section>
+
+                <!-- Últimos Registros -->
+                <section class="recent-records">
+                    <h3>📝 Últimos Registros</h3>
+                    <div id="ultimosRegistros" class="records-grid">
+                        <p>Cargando registros...</p>
+                    </div>
+                </section>
+
+                <!-- Imagen de tecnología -->
+                <div class="image-placeholder">
+                    <i class="fas fa-microchip"></i>
+                </div>
+
+                <!-- Sección Blog -->
+                <section id="blog" class="blog-section">
+                    <h3>📰 Últimas Noticias Ambientales</h3>
+                    
+                    <div class="blog-post">
+                        <h4>🔍 Nuevo Sistema de Monitoreo en Arequipa</h4>
+                        <p><small>Publicado: 15 Diciembre 2024</small></p>
+                        <p>Implementamos el primer sistema de monitoreo ambiental en tiempo real para la ciudad de Arequipa, cubriendo 5 distritos principales...</p>
+                        <a href="#" style="color: #3498db; text-decoration: none;">Leer más →</a>
+                    </div>
+                    
+                    <div class="blog-post">
+                        <h4>🌱 Consejos para Reducir la Contaminación</h4>
+                        <p><small>Publicado: 10 Diciembre 2024</small></p>
+                        <p>Te compartimos 10 consejos prácticos para reducir tu huella ambiental y contribuir a un Arequipa más limpio...</p>
+                        <a href="#" style="color: #3498db; text-decoration: none;">Leer más →</a>
+                    </div>
+                </section>
+
+                <!-- Formulario de Contacto -->
+                <section id="contacto" class="contact-form">
+                    <h3>📞 Contáctanos</h3>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label for="nombre">Nombre completo:</label>
+                            <input type="text" id="nombre" name="nombre" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Correo electrónico:</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="asunto">Asunto:</label>
+                            <input type="text" id="asunto" name="asunto" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="mensaje">Mensaje:</label>
+                            <textarea id="mensaje" name="mensaje" rows="5" required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">Enviar Mensaje</button>
+                    </form>
+                </section>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <h4>📍 Distritos Monitoreados</h4>
+                <ul>
+                    <li>🏛️ Yanahuara</li>
+                    <li>⛰️ Cayma</li>
+                    <li>🏭 Cerro Colorado</li>
+                    <li>🌄 Sachaca</li>
+                    <li>🚧 Jacobo Hunter</li>
+                </ul>
+                
+                <!-- Imagen sidebar -->
+                <div class="image-placeholder" style="height: 120px; font-size: 2rem;">
+                    <i class="fas fa-city"></i>
+                </div>
+                
+                <h4>📊 Indicadores en Vivo</h4>
+                <div id="sidebarStats">
+                    <p>PM2.5 promedio: <strong id="avgPM25">--</strong> µg/m³</p>
+                    <p>Ruido promedio: <strong id="avgRuido">--</strong> dB</p>
+                    <p>Estado del sistema: <span style="color: green;">✅ Activo</span></p>
+                </div>
+                
+                <!-- Imagen sidebar -->
+                <div class="image-placeholder" style="height: 120px; font-size: 2rem;">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                
+                <h4>🔗 Enlaces Rápidos</h4>
+                <ul>
+                    <li><a href="/reportes" style="color: #3498db;">📄 Descargar Reportes PDF</a></li>
+                    <li><a href="/alertas" style="color: #e74c3c;">🚨 Ver Alertas Activas</a></li>
+                    <li><a href="#contacto" style="color: #2ecc71;">📞 Reportar Problema</a></li>
+                    <li><a href="https://www.gob.pe/ambiente" target="_blank" style="color: #9b59b6;">🌐 MINAM Perú</a></li>
+                </ul>
+
+                <!-- Redes Sociales en Sidebar - CON ENLACES ACTUALIZADOS -->
+                <h4>📱 Síguenos</h4>
+                <div class="social-buttons" style="justify-content: flex-start;">
+                    <a href="https://www.facebook.com/share/1BWSaYMnj5/?mibextid=wwXIfr" target="_blank" class="social-btn facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="https://www.instagram.com/monitoreoambientalaqp_10?igsh=MXdzYzNtY2ppY3N0MQ==" target="_blank" class="social-btn instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Pie de Página Completo -->
+    <footer style="background: #2c3e50; color: white; padding: 40px 0; margin-top: 40px;">
+        <div class="container">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px;">
+                <!-- Información de Contacto -->
+                <div>
+                    <h4>🌍 Monitoreo Ambiental AQP</h4>
+                    <p>Sistema de Monitoreo Ambiental</p>
+                    <p>📧 info@monitoreoaqp.pe</p>
+                    <p>📞 +51 999 888 777</p>
+                    <p>📍 Arequipa, Perú</p>
+                </div>
+                
+                <!-- Enlaces Rápidos -->
+                <div>
+                    <h4>Enlaces Rápidos</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        <li><a href="/" style="color: #ecf0f1;">Inicio</a></li>
+                        <li><a href="/registros" style="color: #ecf0f1;">Registros</a></li>
+                        <li><a href="/reportes" style="color: #ecf0f1;">Reportes</a></li>
+                        <li><a href="/alertas" style="color: #ecf0f1;">Alertas</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Redes Sociales Footer - CON ENLACES ACTUALIZADOS -->
+                <div>
+                    <h4>Síguenos</h4>
+                    <div class="social-buttons">
+                        <a href="https://www.facebook.com/share/1BWSaYMnj5/?mibextid=wwXIfr" target="_blank" class="social-btn facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://www.instagram.com/monitoreoambientalaqp_10?igsh=MXdzYzNtY2ppY3N0MQ==" target="_blank" class="social-btn instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9em;">
+                        Síguenos para las últimas actualizaciones y noticias ambientales
+                    </p>
+                </div>
+                
+                <!-- Información del Desarrollador -->
+                <div>
+                    <h4>Desarrollado por</h4>
+                    <p><strong>Reynaldo Abiega Coaquira</strong></p>
+                    <p>Estudiante de Ingeniería de Sistemas</p>
+                    <p>Especializado en desarrollo web</p>
+                </div>
+            </div>
+            
+            <div style="border-top: 1px solid #34495e; margin-top: 20px; padding-top: 20px; text-align: center;">
+                <p>&copy; 2025 Monitoreo Ambiental AQP - Desarrollado por Reynaldo Abiega Coaquira. Todos los derechos reservados.</p>
+                <p id="horaFooter">🕐 Hora Perú: <span id="horaPeruFooter">--:--:--</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Función para mostrar hora de Perú - FIXED
+        function actualizarHoraPeru() {
+            const ahora = new Date();
+            const opciones = {
+                timeZone: 'America/Lima',
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            };
+            
+            try {
+                const formateador = new Intl.DateTimeFormat('es-PE', opciones);
+                const horaFormateada = formateador.format(ahora);
+                
+                // Actualizar header
+                if (document.getElementById('horaPeru')) {
+                    document.getElementById('horaPeru').innerHTML = `🇵🇪 ${horaFormateada}`;
+                }
+                // Actualizar footer
+                if (document.getElementById('horaPeruFooter')) {
+                    document.getElementById('horaPeruFooter').textContent = horaFormateada;
+                }
+            } catch (e) {
+                // Fallback simple
+                const hora = ahora.getHours().toString().padStart(2, '0');
+                const minutos = ahora.getMinutes().toString().padStart(2, '0');
+                const segundos = ahora.getSeconds().toString().padStart(2, '0');
+                const fecha = ahora.toLocaleDateString('es-PE');
+                
+                const horaCompleta = `${fecha} ${hora}:${minutos}:${segundos}`;
+                
+                if (document.getElementById('horaPeru')) {
+                    document.getElementById('horaPeru').innerHTML = `🇵🇪 ${horaCompleta}`;
+                }
+                if (document.getElementById('horaPeruFooter')) {
+                    document.getElementById('horaPeruFooter').textContent = horaCompleta;
+                }
+            }
+        }
+
+        // Formulario de contacto
+        document.getElementById('contactForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('✅ Mensaje enviado correctamente. Te contactaremos pronto.');
+            this.reset();
+        });
+
+        // Inicializar cuando la página cargue
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Sistema cargado correctamente');
+            
+            // Iniciar reloj de Perú
+            actualizarHoraPeru();
+            setInterval(actualizarHoraPeru, 1000);
+        });
+
+        function closeAlert() {
+            document.getElementById('alertBanner').classList.add('hidden');
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+</body>
+</html>
